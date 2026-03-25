@@ -1,0 +1,14 @@
+burstcache
+*.exe
+*.test
+*.out
+.env
+*.env
+*.local
+*.local.yaml
+*.local.yml
+shelby-gateway.config.yaml
+shelby-gateway.config.local.yaml
+*.pem
+*.key
+.DS_Store

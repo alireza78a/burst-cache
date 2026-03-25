@@ -1,0 +1,16 @@
+network:
+  name: shelbynet
+  rpcEndpoint: https://api.shelbynet.shelby.xyz/shelby
+  aptosFullnode: https://api.shelbynet.shelby.xyz/v1
+  aptosIndexer: https://api.shelbynet.shelby.xyz/v1/graphql
+
+server:
+  port: 9001
+
+credentials:
+  - accessKeyId: AKIAIOSFODNN7EXAMPLE
+    secretAccessKey: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+    aptosPrivateKey: "<YOUR_APTOS_PRIVATE_KEY>"
+
+buckets:
+  - "<YOUR_APTOS_ADDRESS>"
