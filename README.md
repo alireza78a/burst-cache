@@ -90,7 +90,7 @@ The S3 client signs all requests using **AWS Signature V4**, which the Shelby S3
 
 ### What can go wrong
 
-- If the S3 Gateway is misconfigured or unreachable, **origin proxying still works**. Shelby uploads will fail silently (logged), and all traffic stays on origin.
+- If the S3 Gateway is misconfigured or unreachable, **origin proxying still works**. Shelby uploads may fail while requests continue to fall back to origin. Failures are logged, and all traffic stays on origin.
 - If the bucket is wrong (not the signer's Aptos address), uploads will likely be rejected by the gateway.
 - If the TTL headers are not recognized by the gateway, objects may not expire correctly. Monitor Shelby storage.
 
@@ -141,7 +141,7 @@ Port 8080: Burst Cache
 python3 -m http.server 9000 &
 
 # 2. Start the Shelby S3 Gateway (requires your local config)
-npx @shelby-protocol/s3-gateway --config shelby-gateway.config.yaml &
+npx @shelby-protocol/s3-gateway --config shelby-gateway.config.local.yaml &
 
 # 3. Run Burst Cache
 ORIGIN_URL=http://localhost:9000 \
@@ -157,10 +157,10 @@ go run ./cmd/burstcache
 Copy the example config and fill in your real credentials:
 
 ```bash
-cp shelby-gateway.config.example.yaml shelby-gateway.config.yaml
+cp shelby-gateway.config.example.yaml shelby-gateway.config.local.yaml
 ```
 
-**Never commit `shelby-gateway.config.yaml` — it contains your private key.** It is gitignored. Only the `.example.yaml` template is tracked.
+**Never commit `shelby-gateway.config.local.yaml` — it contains your private key.** It is gitignored. Only the `.example.yaml` template is tracked.
 
 ```yaml
 network:
@@ -229,7 +229,7 @@ You should see:
 - **Hot churn is possible.** Objects can repeatedly cross the threshold across windows, causing re-uploads. Acceptable for v0.1 but logged.
 - **Shelbynet RPC availability.** During integration testing, the shelbynet RPC returned `"Failed to register blob on blockchain"`. The gateway accepted Burst Cache's signed PUT correctly but could not complete the upload. This is an infrastructure issue, not a Burst Cache bug.
 
-## Confirmed Shelby behavior
+## Real integration findings
 
 Validated against the real Shelby S3 Gateway (`@shelby-protocol/s3-gateway@0.1.17`):
 
@@ -240,7 +240,7 @@ Validated against the real Shelby S3 Gateway (`@shelby-protocol/s3-gateway@0.1.1
 5. **Network**: Gateway only supports `shelbynet` or `local` (not `testnet`). ✅ Documented.
 6. **Path-style URLs**: `{endpoint}/{bucket}/{key}`. ✅ Used.
 
-## Unresolved Shelby assumptions
+## What is still unverified on real Shelby infrastructure
 
 These remain unresolved because shelbynet RPC was returning `"Failed to register blob on blockchain"` during integration testing (infrastructure issue, not a Burst Cache issue):
 
